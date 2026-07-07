@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รับแจ้งเหตุการ/ติดต่อประสานงาน/เหตุการณ์ทางโรคระบาด</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons for modern, clean icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- เปลี่ยน Font เป็น Prompt (ไม่มีหัว) -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'], // ใช้ Prompt เป็นหลัก (ไม่มีหัว)
+                    },
+                    colors: {
+                        official: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            700: '#0f766e', // สีเขียว Teal ควบคุมโรค
+                            800: '#115e59',
+                            900: '#134e4a',
+                        },
+                        accent: '#f59e0b',
+                    },
+                    colors: {
+                        official: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            700: '#1d4ed8', // สีน้ำเงินกรมท่าทางการ
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        },
+                        accent: '#f59e0b', // สีทอง/เหลืองอำพัน สำหรับเน้นจุดสำคัญ
+                    },
+                    boxShadow: {
+                        '3d-card': '0 10px 30px -5px rgba(0, 0, 0, 0.1), 0 20px 25px -5px rgba(0, 0, 0, 0.05)',
+                        'inner-light': 'inset 0 2px 4px 0 rgba(255, 255, 255, 0.5)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            /* ธีมสว่าง ควบคุมโรค: ไล่สีฟ้า-เขียวอ่อน และมีลายกากบาท (Medical Cross) บางๆ */
+            background: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 100%);
+            background-image:
+                linear-gradient(135deg, rgba(240, 253, 250, 0.9) 0%, rgba(224, 242, 254, 0.9) 100%),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%230f766e' fill-opacity='0.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            color: #334155;
+            min-height: 100vh;
+        }
+
+        /* 3D Icon Animations */
+        .icon-3d-wrapper {
+            perspective: 1000px;
+        }
+
+        .icon-3d {
+            filter: drop-shadow(0 15px 15px rgba(0,0,0,0.15)) drop-shadow(0 5px 5px rgba(0,0,0,0.1));
+            transform-style: preserve-3d;
+        }
+
+        /* 1. อนิเมชั่นสั่นโทรศัพท์ (Ringing) */
+        @keyframes ring-3d {
+            0% { transform: rotate(0) scale(1) translateZ(0); }
+            10% { transform: rotate(15deg) scale(1.1) translateZ(20px); }
+            20% { transform: rotate(-10deg) scale(1.1) translateZ(20px); }
+            30% { transform: rotate(15deg) scale(1.1) translateZ(20px); }
+            40% { transform: rotate(-10deg) scale(1.1) translateZ(20px); }
+            50% { transform: rotate(0) scale(1) translateZ(0); }
+            100% { transform: rotate(0) scale(1) translateZ(0); }
+        }
+        .animate-ring {
+            animation: ring-3d 2.5s infinite ease-in-out;
+        }
+
+        /* 2. อนิเมชั่นลอยขึ้นลง (Floating/Online) */
+        @keyframes float-3d {
+            0%, 100% { transform: translateY(0) rotateX(0deg) rotateY(0deg) translateZ(0); }
+            25% { transform: translateY(-10px) rotateX(5deg) rotateY(10deg) translateZ(30px); }
+            50% { transform: translateY(-15px) rotateX(0deg) rotateY(0deg) translateZ(15px); }
+            75% { transform: translateY(-10px) rotateX(-5deg) rotateY(-10deg) translateZ(30px); }
+        }
+        .animate-float-3d {
+            animation: float-3d 6s infinite ease-in-out;
+        }
+
+        /* 3. อนิเมชั่นหมุน 3 มิติ (Contact/Pulse) */
+        @keyframes pulse-3d {
+            0% { transform: scale(1) translateZ(0); filter: drop-shadow(0 10px 10px rgba(0,0,0,0.1)); }
+            50% { transform: scale(1.1) translateZ(40px); filter: drop-shadow(0 25px 20px rgba(59, 130, 246, 0.3)); }
+            100% { transform: scale(1) translateZ(0); filter: drop-shadow(0 10px 10px rgba(0,0,0,0.1)); }
+        }
+        .animate-pulse-3d {
+            animation: pulse-3d 3s infinite ease-in-out;
+        }
+
+        /* Card Hover Effects */
+        .card-menu {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: translateY(0);
+        }
+        .card-menu:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 25px 50px -12px rgba(29, 78, 216, 0.25);
+            border-color: #3b82f6;
+        }
+
+        /* Chat & Form Styles */
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .msg-bot {
+            background-color: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-bottom-left-radius: 4px;
+            color: #334155;
+        }
+        .msg-user {
+            background-color: #1e40af;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        /* Formal Input */
+        .formal-input {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            transition: all 0.2s;
+        }
+        .formal-input:focus {
+            outline: none;
+            border-color: #1d4ed8;
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
+        }
+
+        /* Fade transitions for View switching */
+        .view-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .view-section.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* Loader */
+        .typing-indicator span {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background-color: #64748b;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Header (บรรทัดเดียว ไอคอนสาธารณสุข) -->
+    <header class="bg-[#006644] border-b border-[#004d33] shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 lg:px-6 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer overflow-hidden" onclick="switchView('home-view')">
+                <!-- ไอคอนโล่กางเขน แทนกระทรวงสาธารณสุข -->
+                <div class="w-10 h-10 min-w-[40px] bg-white rounded-full flex items-center justify-center shadow-inner-light shadow-md">
+                    <i class="ph-bold ph-shield-plus text-[#006644] text-2xl"></i>
+                </div>
+                <!-- ชื่อบรรทัดเดียว -->
+                <h1 class="text-lg md:text-xl font-bold text-white truncate">รับแจ้งเหตุการ/ติดต่อประสานงาน/เหตุการณ์ทางโรคระบาด</h1>
+            </div>
+            <div class="hidden md:flex items-center gap-2 text-sm font-medium text-green-900 bg-white/90 px-4 py-2 rounded-full border border-green-200 shadow-sm whitespace-nowrap">
+                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                ระบบพร้อมให้บริการ
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-1 container mx-auto px-4 py-8 flex flex-col relative">
+
+        <!-- ==================== VIEW 1: HOME (3 Cards) ==================== -->
+        <div id="home-view" class="view-section active flex-col items-center justify-center min-h-[70vh] w-full">
+            
+            <div class="text-center mb-10 animate-fade-in-up mt-8">
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-800 mb-4">บริการแจ้งเหตุและประสานงานโรคระบาด</h2>
+                <p class="text-lg text-slate-600 max-w-2xl mx-auto">เลือกช่องทางที่คุณต้องการติดต่อ เราพร้อมดำเนินการควบคุมโรคอย่างทันท่วงที</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-10 w-full max-w-7xl px-4">
+                
+                <!-- Card 1: โทรแจ้งเหตุ (Phone) - โทรออกทันที -->
+                <a href="tel:042222356,221" class="card-menu bg-white rounded-[2rem] p-8 lg:p-10 border-2 border-transparent shadow-3d-card flex flex-col items-center text-center group relative overflow-hidden block w-full hover:border-red-500">
+                    <div class="absolute inset-0 bg-gradient-to-b from-red-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    
+                    <!-- Icon ใหญ่สุดๆ -->
+                    <div class="flex items-center justify-center icon-3d-wrapper w-full mb-8 relative z-10 pt-4">
+                        <div class="w-48 h-48 rounded-[2.5rem] bg-gradient-to-br from-red-100 to-red-200 text-red-600 flex items-center justify-center shadow-xl icon-3d animate-ring">
+                            <i class="ph-fill ph-phone-call text-[8rem]"></i>
+                        </div>
+                    </div>
+                    
+                    <h3 class="text-2xl lg:text-3xl font-bold text-slate-800 mb-4 relative z-10">โทรแจ้งเหตุการณ์ทางโรคระบาด</h3>
+                    <p class="text-slate-500 mb-8 relative z-10 text-lg">สำหรับแจ้ง ติดต่อ เหตุการณ์โรคระบาด<br><span class="font-semibold text-red-600">(โทร 042-222356 ต่อ 221)</span></p>
+                    
+                    <div class="mt-auto px-8 py-4 bg-red-600 text-white font-bold text-xl rounded-full shadow-lg hover:bg-red-700 transition-colors relative z-10 w-full flex justify-center items-center gap-3">
+                        <i class="ph-bold ph-phone text-2xl"></i> กดเพื่อโทรทันที
+                    </div>
+                </a>
+
+                <!-- Card 2: แจ้งเหตุออนไลน์ (Online Report) -->
+                <button onclick="switchView('report-view')" class="card-menu bg-white rounded-[2rem] p-8 lg:p-10 border-2 border-transparent shadow-3d-card flex flex-col items-center text-center group relative overflow-hidden ring-4 ring-official-500/30">
+                    <!-- Badge -->
+                    <div class="absolute top-6 right-6 bg-orange-500 text-white text-sm font-bold px-4 py-1.5 rounded-full shadow-md z-20 flex items-center gap-1.5">
+                        <i class="ph-fill ph-sparkle"></i> AI ช่วยบันทึก
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-b from-orange-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    
+                    <!-- Icon ใหญ่สุดๆ -->
+                    <div class="flex items-center justify-center icon-3d-wrapper w-full mb-8 relative z-10 pt-4">
+                        <div class="w-48 h-48 rounded-[2.5rem] bg-gradient-to-br from-orange-400 to-orange-600 text-white flex items-center justify-center shadow-[0_20px_40px_rgba(249,115,22,0.4)] icon-3d animate-float-3d">
+                            <i class="ph-fill ph-laptop text-[8rem]"></i>
+                            <div class="absolute -bottom-3 -right-3 w-16 h-16 bg-official-700 rounded-full flex items-center justify-center border-4 border-white shadow-lg">
+                                <i class="ph-bold ph-robot text-white text-3xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h3 class="text-2xl lg:text-3xl font-bold text-slate-800 mb-4 relative z-10">แจ้งเหตุออนไลน์</h3>
+                    <p class="text-slate-500 mb-8 relative z-10 text-lg">บันทึกข้อมูลผ่านแบบฟอร์ม หรือแชทกับผู้ช่วย AI อัจฉริยะ เพื่อเข้าระบบส่วนกลาง</p>
+                    
+                    <div class="mt-auto px-8 py-4 bg-orange-50 text-orange-700 font-bold text-xl rounded-full border border-orange-200 group-hover:bg-orange-600 group-hover:text-white transition-colors w-full relative z-10 flex justify-center items-center gap-2 shadow-sm">
+                        เข้าสู่ระบบออนไลน์ <i class="ph-bold ph-arrow-right text-2xl"></i>
+                    </div>
+                </button>
+
+                <!-- Card 3: ติดต่อ-สอบถาม (Contact) -->
+                <button onclick="openModal('contact-modal')" class="card-menu bg-white rounded-[2rem] p-8 lg:p-10 border-2 border-transparent shadow-3d-card flex flex-col items-center text-center group relative overflow-hidden hover:border-blue-500">
+                    <div class="absolute inset-0 bg-gradient-to-b from-blue-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    
+                    <!-- Icon ใหญ่สุดๆ -->
+                    <div class="flex items-center justify-center icon-3d-wrapper w-full mb-8 relative z-10 pt-4">
+                        <div class="w-48 h-48 rounded-[2.5rem] bg-gradient-to-br from-blue-100 to-blue-200 text-blue-600 flex items-center justify-center shadow-xl icon-3d animate-pulse-3d">
+                            <i class="ph-fill ph-chats-circle text-[8rem]"></i>
+                        </div>
+                    </div>
+                    
+                    <h3 class="text-2xl lg:text-3xl font-bold text-slate-800 mb-4 relative z-10">ติดต่อ-สอบถาม</h3>
+                    <p class="text-slate-500 mb-8 relative z-10 text-lg">สอบถามข้อมูลด้านโรคระบาด ติดตามเรื่อง หรือติดต่อเจ้าหน้าที่ส่วนกลางโดยตรง</p>
+                    
+                    <div class="mt-auto px-8 py-4 bg-blue-50 text-blue-700 font-bold text-xl rounded-full border border-blue-200 group-hover:bg-blue-600 group-hover:text-white transition-colors relative z-10 w-full shadow-sm">
+                        ดูรายละเอียดติดต่อ
+                    </div>
+                </button>
+
+            </div>
+        </div>
+
+        <!-- ==================== VIEW 2: ONLINE REPORT (Chat & Form) ==================== -->
+        <div id="report-view" class="view-section flex-col xl:flex-row gap-6 w-full max-w-7xl mx-auto h-[80vh] min-h-[650px]">
+            
+            <!-- Back Button (Mobile/Tablet) -->
+            <button onclick="switchView('home-view')" class="xl:hidden flex items-center gap-2 text-official-700 font-medium bg-white px-4 py-2 rounded-lg shadow-sm border border-slate-200 w-fit">
+                <i class="ph-bold ph-arrow-left"></i> กลับหน้าหลัก
+            </button>
+
+            <!-- Left Panel: Official AI Assistant -->
+            <div class="w-full xl:w-5/12 h-full flex flex-col bg-white rounded-2xl shadow-3d-card border border-slate-200 overflow-hidden">
+                <!-- Chat Header -->
+                <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-official-800 flex items-center justify-center shadow-md text-white">
+                            <i class="ph-fill ph-robot text-2xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800">ผู้ช่วยรับแจ้งเหตุ AI</h2>
+                            <p class="text-xs text-green-600 font-medium flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> พร้อมให้บริการ
+                            </p>
+                        </div>
+                    </div>
+                    <button class="p-2 text-slate-400 hover:text-official-700 hover:bg-official-50 rounded-full transition-colors" onclick="resetChat()" title="เริ่มบทสนทนาใหม่">
+                        <i class="ph-bold ph-arrows-clockwise text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Chat Messages Area -->
+                <div id="chat-messages" class="flex-1 p-6 overflow-y-auto custom-scrollbar flex flex-col gap-4 bg-slate-50/50">
+                    <!-- Messages will be injected here via JS -->
+                </div>
+
+                <!-- Chat Input Area -->
+                <div class="p-4 border-t border-slate-200 bg-white">
+                    <form id="chat-form" onsubmit="handleChatSubmit(event)" class="relative flex items-center">
+                        <input type="text" id="chat-input" placeholder="พิมพ์ข้อมูลแจ้งเหตุที่นี่..." 
+                               class="w-full bg-slate-100 border-none rounded-full py-3.5 pl-5 pr-14 text-sm text-slate-800 focus:ring-2 focus:ring-official-500 focus:bg-white transition-all shadow-inner" autocomplete="off">
+                        <button type="submit" class="absolute right-2 w-10 h-10 rounded-full bg-official-700 flex items-center justify-center text-white hover:bg-official-800 transition-colors shadow-md">
+                            <i class="ph-fill ph-paper-plane-right text-lg ml-0.5"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Panel: Official Reporting Form -->
+            <div class="w-full xl:w-7/12 h-full flex flex-col bg-white rounded-2xl shadow-3d-card border border-slate-200 overflow-hidden relative">
+                
+                <div class="px-8 py-5 border-b border-slate-200 bg-white flex items-center justify-between sticky top-0 z-20">
+                    <div>
+                        <h2 class="text-2xl font-bold text-official-900 flex items-center gap-2">
+                            <i class="ph-fill ph-file-text text-official-600"></i>
+                            แบบฟอร์มบันทึกข้อมูล
+                        </h2>
+                        <p class="text-slate-500 text-sm mt-1">ข้อมูลจะถูกจัดเก็บในฐานข้อมูลส่วนกลาง (Google Sheets)</p>
+                    </div>
+                    <button onclick="switchView('home-view')" class="hidden xl:flex items-center gap-2 text-sm text-slate-500 hover:text-official-700 font-medium px-4 py-2 rounded-lg hover:bg-slate-50 transition-colors">
+                        <i class="ph-bold ph-house"></i> กลับหน้าหลัก
+                    </button>
+                </div>
+
+                <!-- Form Area -->
+                <div class="flex-1 overflow-y-auto custom-scrollbar p-6 lg:p-8">
+                    <!-- หมายเหตุ: ตัวอย่างนี้ใช้ form submit ปกติ และเขียน JS ดักจับด้านล่าง -->
+                    <form id="incident-form" onsubmit="submitToGoogleSheets(event)" class="space-y-6 max-w-3xl mx-auto">
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Section 1: ข้อมูลผู้แจ้ง -->
+                            <div class="space-y-4">
+                                <h3 class="text-base font-bold text-slate-800 border-b-2 border-official-100 pb-2 flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-full bg-official-100 text-official-700 flex items-center justify-center text-xs">1</span>
+                                    ข้อมูลผู้แจ้ง
+                                </h3>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">ชื่อ-นามสกุล <span class="text-red-500">*</span></label>
+                                    <div class="relative">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="ph-fill ph-user text-slate-400"></i>
+                                        </div>
+                                        <input type="text" id="formName" name="name" required class="w-full formal-input rounded-lg py-2.5 pl-10 pr-4 text-sm text-slate-800" placeholder="ระบุชื่อ-นามสกุล">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">เบอร์โทรศัพท์ติดต่อ <span class="text-red-500">*</span></label>
+                                    <div class="relative">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="ph-fill ph-phone text-slate-400"></i>
+                                        </div>
+                                        <input type="tel" id="formPhone" name="phone" required pattern="[0-9]{9,10}" class="w-full formal-input rounded-lg py-2.5 pl-10 pr-4 text-sm text-slate-800" placeholder="ตัวเลข 9-10 หลัก">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section 2: ประเภทเหตุการณ์ -->
+                            <div class="space-y-4">
+                                <h3 class="text-base font-bold text-slate-800 border-b-2 border-official-100 pb-2 flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-full bg-official-100 text-official-700 flex items-center justify-center text-xs">2</span>
+                                    ประเภทเหตุการณ์
+                                </h3>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">หมวดหมู่ <span class="text-red-500">*</span></label>
+                                    <div class="relative">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="ph-fill ph-virus text-slate-400"></i>
+                                        </div>
+                                        <select id="formCategory" name="category" required class="w-full formal-input rounded-lg py-2.5 pl-10 pr-10 text-sm text-slate-800 appearance-none bg-white">
+                                            <option value="" disabled selected>เลือกประเภทเหตุการณ์...</option>
+                                            <option value="โรคติดต่ออันตราย">โรคติดต่ออันตราย</option>
+                                            <option value="โรคระบาดในพื้นที่">การระบาดในพื้นที่</option>
+                                            <option value="อาหารเป็นพิษหมู่">อาหารเป็นพิษหมู่</option>
+                                            <option value="สัตว์พาหะ">สัตว์พาหะนำโรค</option>
+                                            <option value="อื่นๆ">อื่นๆ</option>
+                                        </select>
+                                        <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                            <i class="ph-bold ph-caret-down text-slate-400"></i>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1.5">ระดับความเร่งด่วน</label>
+                                    <div class="flex gap-2 bg-slate-100 p-1 rounded-lg border border-slate-200">
+                                        <label class="flex-1 cursor-pointer">
+                                            <input type="radio" name="severity" value="ปกติ" class="peer sr-only" checked>
+                                            <div class="text-center py-1.5 rounded-md text-sm font-medium text-slate-500 peer-checked:bg-white peer-checked:text-official-700 peer-checked:shadow-sm transition-all">
+                                                ปกติ
+                                            </div>
+                                        </label>
+                                        <label class="flex-1 cursor-pointer">
+                                            <input type="radio" name="severity" value="ด่วน" class="peer sr-only">
+                                            <div class="text-center py-1.5 rounded-md text-sm font-medium text-slate-500 peer-checked:bg-orange-500 peer-checked:text-white peer-checked:shadow-sm transition-all">
+                                                ด่วน
+                                            </div>
+                                        </label>
+                                        <label class="flex-1 cursor-pointer">
+                                            <input type="radio" name="severity" value="ฉุกเฉิน" class="peer sr-only">
+                                            <div class="text-center py-1.5 rounded-md text-sm font-medium text-slate-500 peer-checked:bg-red-600 peer-checked:text-white peer-checked:shadow-sm transition-all shadow-[0_0_0_rgba(220,38,38,0)] peer-checked:shadow-[0_4px_10px_rgba(220,38,38,0.3)]">
+                                                ฉุกเฉิน
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 3: รายละเอียด -->
+                        <div class="space-y-4 pt-2">
+                            <h3 class="text-base font-bold text-slate-800 border-b-2 border-official-100 pb-2 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-official-100 text-official-700 flex items-center justify-center text-xs">3</span>
+                                รายละเอียดและสถานที่
+                            </h3>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">สถานที่เกิดเหตุอย่างละเอียด <span class="text-red-500">*</span></label>
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 left-0 pl-3 pt-3 pointer-events-none">
+                                        <i class="ph-fill ph-map-pin text-slate-400"></i>
+                                    </div>
+                                    <textarea id="formLocation" name="location" required rows="2" class="w-full formal-input rounded-lg py-2.5 pl-10 pr-4 text-sm resize-none custom-scrollbar text-slate-800" placeholder="ระบุ บ้านเลขที่, ซอย, ถนน, ตำบล, อำเภอ, จังหวัด และจุดสังเกต"></textarea>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">รายละเอียดเหตุการณ์ <span class="text-red-500">*</span></label>
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 left-0 pl-3 pt-3 pointer-events-none">
+                                        <i class="ph-fill ph-text-align-left text-slate-400"></i>
+                                    </div>
+                                    <textarea id="formDetails" name="details" required rows="3" class="w-full formal-input rounded-lg py-2.5 pl-10 pr-4 text-sm resize-none custom-scrollbar text-slate-800" placeholder="อธิบายสถานการณ์ สภาพความเสียหาย หรือข้อมูลผู้บาดเจ็บ (ถ้ามี)"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="pt-6 pb-4 border-t border-slate-200">
+                            <button type="submit" id="submitBtn" class="w-full py-3.5 rounded-xl bg-official-700 text-white font-bold text-lg shadow-[0_4px_14px_0_rgba(29,78,216,0.39)] hover:bg-official-800 hover:shadow-[0_6px_20px_rgba(29,78,216,0.23)] transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                                <i class="ph-bold ph-paper-plane-tilt"></i>
+                                ยืนยันการส่งข้อมูลเข้าสู่ระบบ
+                            </button>
+                            <p class="text-xs text-center text-slate-500 mt-3">
+                                <i class="ph-fill ph-lock-key text-slate-400"></i> ข้อมูลของท่านจะถูกเก็บรักษาเป็นความลับตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล
+                            </p>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Success Overlay (Shown after submit) -->
+                <div id="success-overlay" class="absolute inset-0 bg-white/95 backdrop-blur-sm z-30 flex flex-col items-center justify-center hidden opacity-0 transition-opacity duration-500">
+                    <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mb-6">
+                        <i class="ph-bold ph-check text-5xl text-green-600"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-800 mb-2">บันทึกข้อมูลสำเร็จ</h3>
+                    <p class="text-slate-600 text-center max-w-md px-4 mb-8">ข้อมูลของท่านได้ถูกส่งไปยังระบบส่วนกลาง (Google Sheets) เรียบร้อยแล้ว เจ้าหน้าที่จะดำเนินการตรวจสอบโดยเร็วที่สุด</p>
+                    <button onclick="resetFormAndCloseOverlay()" class="px-8 py-3 bg-slate-100 text-slate-700 font-semibold rounded-full hover:bg-slate-200 transition-colors">
+                        กลับไปทำรายการต่อ
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ==================== MODALS ==================== -->
+    
+    <!-- Contact Modal -->
+    <div id="contact-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] hidden flex items-center justify-center opacity-0 transition-opacity p-4">
+        <div class="bg-white rounded-3xl p-8 w-full max-w-md shadow-2xl transform scale-95 transition-transform duration-300" id="contact-modal-content">
+            <div class="flex justify-between items-start mb-6">
+                <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600">
+                    <i class="ph-fill ph-buildings text-2xl"></i>
+                </div>
+                <button onclick="closeModal('contact-modal')" class="text-slate-400 hover:text-slate-700 bg-slate-100 rounded-full p-2">
+                    <i class="ph-bold ph-x"></i>
+                </button>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-800 mb-2">ข้อมูลติดต่อศูนย์ฯ</h3>
+            <p class="text-slate-500 mb-6">หน่วยงานควบคุมโรคและระบาดวิทยา</p>
+            
+            <div class="space-y-4">
+                <div class="flex items-start gap-4">
+                    <i class="ph-fill ph-map-pin text-xl text-slate-400 mt-1"></i>
+                    <div>
+                        <h4 class="font-semibold text-slate-700">ที่ทำการ</h4>
+                        <p class="text-sm text-slate-500">สำนักงานสาธารณสุขจังหวัด/กรมควบคุมโรค</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <i class="ph-fill ph-phone text-xl text-slate-400 mt-1"></i>
+                    <div>
+                        <h4 class="font-semibold text-slate-700">โทรศัพท์</h4>
+                        <p class="text-sm text-slate-500">042-222356 ต่อ 221</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <i class="ph-fill ph-envelope-simple text-xl text-slate-400 mt-1"></i>
+                    <div>
+                        <h4 class="font-semibold text-slate-700">อีเมล</h4>
+                        <p class="text-sm text-slate-500">contact@disease-control.go.th</p>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-8 pt-4 border-t border-slate-100 text-center">
+                <button onclick="closeModal('contact-modal')" class="px-6 py-2 bg-slate-800 text-white font-medium rounded-full hover:bg-slate-700 transition-colors">
+                    ปิดหน้าต่าง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. View Switching & Modals ---
+        function switchView(viewId) {
+            // Hide all views
+            document.querySelectorAll('.view-section').forEach(el => {
+                el.classList.remove('active');
+                setTimeout(() => {
+                    if(!el.classList.contains('active')) el.style.display = 'none';
+                }, 400); // match transition duration
+            });
+
+            // Show target view
+            const target = document.getElementById(viewId);
+            target.style.display = viewId === 'report-view' ? 'flex' : 'flex'; // Report view uses flex internally
+            
+            // Allow display block to render before changing opacity for transition
+            setTimeout(() => {
+                target.classList.add('active');
+            }, 10);
+
+            // If opening report view, init chat if empty
+            if(viewId === 'report-view' && document.getElementById('chat-messages').innerHTML.trim() === '') {
+                resetChat();
+            }
+        }
+
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            const content = document.getElementById(modalId + '-content');
+            modal.classList.remove('hidden');
+            // Trigger reflow
+            void modal.offsetWidth;
+            modal.classList.add('opacity-100');
+            content.classList.remove('scale-95');
+            content.classList.add('scale-100');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if(!modal) return;
+            const content = document.getElementById(modalId + '-content');
+            modal.classList.remove('opacity-100');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.id === 'contact-modal') closeModal('contact-modal');
+        }
+
+
+        // --- 2. Chatbot Logic (Official Theme) ---
+        const chatMessages = document.getElementById('chat-messages');
+        const chatInput = document.getElementById('chat-input');
+        
+        // Form Fields Reference
+        const formCategory = document.getElementById('formCategory');
+        const formLocation = document.getElementById('formLocation');
+        const formDetails = document.getElementById('formDetails');
+        
+        let chatState = 'initial';
+
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function appendUserMessage(text) {
+            const html = `
+                <div class="flex gap-3 max-w-[85%] self-end flex-row-reverse">
+                    <div class="w-8 h-8 rounded-full bg-slate-200 flex-shrink-0 flex items-center justify-center border border-slate-300">
+                        <i class="ph-fill ph-user text-slate-500 text-sm"></i>
+                    </div>
+                    <div class="msg-user p-3 rounded-2xl rounded-tr-sm text-sm shadow-sm">
+                        ${text}
+                    </div>
+                </div>
+            `;
+            chatMessages.insertAdjacentHTML('beforeend', html);
+            scrollToBottom();
+        }
+
+        function showTypingIndicator() {
+            const id = 'typing-' + Date.now();
+            const html = `
+                <div id="${id}" class="flex gap-3 max-w-[85%]">
+                    <div class="w-8 h-8 rounded-full bg-official-800 flex-shrink-0 flex items-center justify-center shadow-md">
+                        <i class="ph-fill ph-robot text-white text-sm"></i>
+                    </div>
+                    <div class="msg-bot p-4 rounded-2xl rounded-tl-sm shadow-sm flex items-center">
+                        <div class="typing-indicator">
+                            <span></span><span></span><span></span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            chatMessages.insertAdjacentHTML('beforeend', html);
+            scrollToBottom();
+            return id;
+        }
+
+        function appendBotMessage(text, options = []) {
+            let optionsHtml = '';
+            if (options.length > 0) {
+                optionsHtml = '<div class="mt-3 flex flex-wrap gap-2">';
+                options.forEach(opt => {
+                    optionsHtml += `<button onclick="sendQuickReply('${opt}')" class="px-3 py-1.5 bg-white border border-official-200 text-official-700 rounded-full text-xs hover:bg-official-50 hover:border-official-500 transition-colors shadow-sm">${opt}</button>`;
+                });
+                optionsHtml += '</div>';
+            }
+
+            // Replace **text** with bold logic
+            const formattedText = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+            const html = `
+                <div class="flex gap-3 max-w-[85%]">
+                    <div class="w-8 h-8 rounded-full bg-official-800 flex-shrink-0 flex items-center justify-center shadow-md">
+                        <i class="ph-fill ph-robot text-white text-sm"></i>
+                    </div>
+                    <div class="msg-bot p-4 rounded-2xl rounded-tl-sm text-sm shadow-sm">
+                        <div class="whitespace-pre-wrap leading-relaxed">${formattedText}</div>
+                        ${optionsHtml}
+                    </div>
+                </div>
+            `;
+            chatMessages.insertAdjacentHTML('beforeend', html);
+            scrollToBottom();
+        }
+
+        function processBotResponse(msg) {
+            const typingId = showTypingIndicator();
+            
+            setTimeout(() => {
+                document.getElementById(typingId).remove();
+                const lowerMsg = msg.toLowerCase();
+
+                if (chatState === 'initial') {
+                    if (lowerMsg.includes('ติดเชื้อ') || lowerMsg.includes('อันตราย') || lowerMsg.includes('โควิด')) {
+                        formCategory.value = 'โรคติดต่ออันตราย';
+                        document.querySelector('input[name="severity"][value="ฉุกเฉิน"]').checked = true;
+                        chatState = 'asking_location';
+                        appendBotMessage("รับทราบครับ เป็น **โรคติดต่ออันตราย (ฉุกเฉิน)**\nกรุณาระบุ **สถานที่เกิดเหตุ/พื้นที่ระบาด** ด่วนครับ!");
+                    } else if (lowerMsg.includes('อาหาร') || lowerMsg.includes('ท้องเสีย')) {
+                        formCategory.value = 'อาหารเป็นพิษหมู่';
+                        chatState = 'asking_location';
+                        appendBotMessage("รับทราบครับ เป็น **เหตุอาหารเป็นพิษหมู่**\nกรุณาระบุ **สถานที่** ครับ");
+                    } else if (lowerMsg.includes('ยุง') || lowerMsg.includes('หนู') || lowerMsg.includes('สัตว์พาหะ')) {
+                        formCategory.value = 'สัตว์พาหะ';
+                        chatState = 'asking_location';
+                        appendBotMessage("รับทราบครับ เป็น **ปัญหาสัตว์พาหะนำโรค**\nกรุณาระบุ **สถานที่** ครับ");
+                    } else {
+                        formCategory.value = 'อื่นๆ';
+                        formDetails.value = msg;
+                        chatState = 'asking_location';
+                        appendBotMessage("ระบบได้รับข้อมูลเบื้องต้นแล้ว\nกรุณาระบุ **สถานที่เกิดเหตุ** ให้ชัดเจนด้วยครับ");
+                    }
+                    highlightField(formCategory);
+
+                } else if (chatState === 'asking_location') {
+                    formLocation.value = msg;
+                    chatState = 'asking_details';
+                    highlightField(formLocation);
+                    appendBotMessage("บันทึกสถานที่เรียบร้อยครับ\nสุดท้าย กรุณาระบุ **รายละเอียดเพิ่มเติม** ของเหตุการณ์ (เช่น จำนวนผู้บาดเจ็บ, สภาพแวดล้อม) หรือพิมพ์ 'ไม่มี' หากไม่มีข้อมูลเพิ่มเติม");
+                } else if (chatState === 'asking_details') {
+                    if(msg !== 'ไม่มี' && msg !== 'no') {
+                        const current = formDetails.value;
+                        formDetails.value = current ? current + "\n" + msg : msg;
+                    }
+                    highlightField(formDetails);
+                    chatState = 'finished';
+                    appendBotMessage("บันทึกข้อมูลเข้าสู่แบบฟอร์มครบถ้วนครับ ✅\n\nกรุณาตรวจสอบความถูกต้องใน **ฟอร์มด้านขวามือ** กรอกชื่อและเบอร์โทรศัพท์ของท่าน จากนั้นกดปุ่ม **ยืนยันการส่งข้อมูลเข้าสู่ระบบ** ได้เลยครับ", ["ตรวจสอบและส่งข้อมูล"]);
+                } else if (chatState === 'finished') {
+                    appendBotMessage("หากท่านกดส่งฟอร์มด้านขวาเรียบร้อยแล้ว ข้อมูลจะถูกบันทึกลงระบบทันทีครับ\nหากต้องการแจ้งเหตุใหม่ กรุณากดปุ่มรีเฟรชด้านบน");
+                }
+
+            }, 800 + Math.random() * 800);
+        }
+
+        function highlightField(element) {
+            element.classList.add('ring-4', 'ring-official-500/30', 'border-official-500');
+            setTimeout(() => {
+                element.classList.remove('ring-4', 'ring-official-500/30', 'border-official-500');
+            }, 2500);
+        }
+
+        function handleChatSubmit(e) {
+            e.preventDefault();
+            const msg = chatInput.value.trim();
+            if (!msg) return;
+
+            appendUserMessage(msg);
+            chatInput.value = '';
+            processBotResponse(msg);
+        }
+
+        function sendQuickReply(msg) {
+            if (msg === "ตรวจสอบและส่งข้อมูล") {
+                // Just a visual cue, user still needs to click actual submit
+                document.getElementById('formName').focus();
+                return;
+            }
+            appendUserMessage(msg);
+            processBotResponse(msg);
+        }
+
+        function resetChat() {
+            chatState = 'initial';
+            chatMessages.innerHTML = '';
+            appendBotMessage("สวัสดีครับ ผมคือผู้ช่วย AI ของศูนย์ควบคุมโรค 🇹🇭\nกรุณาพิมพ์แจ้งลักษณะเหตุการณ์โรคระบาดเบื้องต้น หรือเลือกจากตัวเลือกด้านล่างครับ", ['🦠 แจ้งโรคติดต่ออันตราย', '🍲 อาหารเป็นพิษหมู่', '🦟 แหล่งเพาะพันธุ์สัตว์พาหะ']);
+            document.getElementById('incident-form').reset();
+        }
+
+        // --- 3. Form Submit to Google Sheets (Simulation/Implementation Code) ---
+        /*
+         * วิธีการนำไปใช้จริงกับ Google Sheets:
+         * 1. สร้าง Google Sheet -> Extensions -> Apps Script
+         * 2. วางโค้ด Google Apps Script ( doPost(e) ... )
+         * 3. Deploy as Web App -> Copy URL มาใส่ในตัวแปร GOOGLE_SCRIPT_URL ด้านล่าง
+         */
+        
+        // นำ URL ที่ได้จาก Google Apps Script มาใส่ที่นี่
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwYOUR_SCRIPT_ID/exec'; 
+
+        function submitToGoogleSheets(e) {
+            e.preventDefault();
+            
+            const form = document.getElementById('incident-form');
+            const btn = document.getElementById('submitBtn');
+            const originalContent = btn.innerHTML;
+            
+            // เตรียมข้อมูลจาก Form
+            const formData = new FormData(form);
+            // เพิ่มข้อมูลวันที่และเวลา
+            formData.append('timestamp', new Date().toLocaleString('th-TH'));
+
+            // Loading state
+            btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin text-xl"></i> กำลังประมวลผล...';
+            btn.disabled = true;
+            btn.classList.add('opacity-80', 'cursor-not-allowed');
+
+            /* 
+            // === โค้ดสำหรับส่งจริง (Uncomment เมื่อมี URL จริง) ===
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                showSuccessOverlay();
+            })
+            .catch(error => {
+                console.error('Error!', error.message);
+                alert('เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง');
+                resetBtn();
+            });
+            */
+
+            // === โค้ดจำลองการส่งข้อมูล (Simulation) ===
+            setTimeout(() => {
+                showSuccessOverlay();
+                // Reset button background (hidden by overlay anyway, but good practice)
+                btn.innerHTML = originalContent;
+                btn.disabled = false;
+                btn.classList.remove('opacity-80', 'cursor-not-allowed');
+            }, 1500);
+        }
+
+        function showSuccessOverlay() {
+            const overlay = document.getElementById('success-overlay');
+            overlay.classList.remove('hidden');
+            // Trigger reflow
+            void overlay.offsetWidth;
+            overlay.classList.remove('opacity-0');
+            overlay.classList.add('opacity-100');
+        }
+
+        function resetFormAndCloseOverlay() {
+            const overlay = document.getElementById('success-overlay');
+            overlay.classList.remove('opacity-100');
+            overlay.classList.add('opacity-0');
+            
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                document.getElementById('incident-form').reset();
+                resetChat();
+                // Optionally switch back to home view
+                // switchView('home-view'); 
+            }, 500);
+        }
+
+    </script>
+</body>
+</html>
